@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>آزمایشگاه رز | Rose Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF5F1;
+    --paper-2:#F2E9E3;
+    --ink:#2A1D20;
+    --ink-soft:#6E5A5E;
+    --rose:#A8324B;
+    --rose-deep:#7A2137;
+    --rose-light:#E7A0B0;
+    --line:#E4D5CE;
+    --lavender:#8E7BC0;
+    --gold:#C9932E;
+    --blue:#3E6BA8;
+    --green:#4E8F63;
+    --red:#B8433F;
+    --grey:#7C7570;
+    --pink:#CE7C97;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Vazirmatn',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:linear-gradient(180deg, var(--rose-deep) 0%, var(--rose) 100%);
+    color:#fff;
+    padding:18px 18px 14px;
+    box-shadow:0 6px 18px rgba(122,33,55,0.25);
+  }
+  .brand-row{
+    display:flex;align-items:center;gap:12px;
+  }
+  .brand-mark{
+    width:42px;height:42px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .brand-title{
+    font-size:20px;font-weight:800;letter-spacing:.2px;
+  }
+  .brand-sub{
+    font-size:11.5px;color:#F4D9E0;font-weight:500;
+    font-family:'JetBrains Mono',monospace;letter-spacing:.5px;
+  }
+  .search-wrap{
+    margin-top:14px;position:relative;
+  }
+  .search-wrap input{
+    width:100%;
+    padding:11px 42px 11px 14px;
+    border-radius:12px;
+    border:none;
+    background:rgba(255,255,255,0.94);
+    font-family:'Vazirmatn',sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    outline:none;
+  }
+  .search-wrap input::placeholder{color:#A08B90;}
+  .search-icon{
+    position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    width:16px;height:16px;color:#A8324B;opacity:.8;
+  }
+
+  /* ---------- Category chips ---------- */
+  .chips{
+    display:flex;gap:8px;overflow-x:auto;
+    padding:14px 14px 4px;
+    -ms-overflow-style:none;scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0;
+    display:flex;align-items:center;gap:6px;
+    padding:7px 13px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .15s ease;
+    white-space:nowrap;
+  }
+  .chip .cap{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .chip.active{
+    background:var(--ink);color:#fff;border-color:var(--ink);
+  }
+  .chip.active .cap{box-shadow:0 0 0 2px rgba(255,255,255,0.4);}
+
+  /* ---------- Content ---------- */
+  main{padding:16px 14px 60px;max-width:640px;margin:0 auto;}
+  .count-line{
+    font-size:12px;color:var(--ink-soft);margin:2px 4px 14px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .section-block{margin-bottom:22px;}
+  .section-head{
+    display:flex;align-items:center;gap:8px;
+    margin:0 2px 10px;
+  }
+  .section-head .cap{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .section-head h2{
+    font-size:15.5px;font-weight:700;margin:0;
+  }
+  .section-head .en{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);font-weight:500;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    margin-bottom:8px;
+    overflow:hidden;
+    transition:box-shadow .15s ease;
+  }
+  .card-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:13px 14px;
+    cursor:pointer;
+    gap:10px;
+  }
+  .card-head-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .card-head-text .fa{font-size:14px;font-weight:700;color:var(--ink);}
+  .card-head-text .en{font-size:11px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;}
+  .chev{
+    width:18px;height:18px;flex-shrink:0;color:var(--rose);
+    transition:transform .2s ease;
+  }
+  .card.open .chev{transform:rotate(180deg);}
+  .card-body{
+    max-height:0;overflow:hidden;
+    transition:max-height .25s ease;
+    border-top:1px solid transparent;
+  }
+  .card.open .card-body{border-top:1px solid var(--line);}
+  .card-body-inner{padding:13px 14px 15px;}
+  .meta-row{
+    display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;
+  }
+  .meta-pill{
+    font-size:11px;padding:4px 9px;border-radius:8px;
+    background:var(--paper-2);color:var(--ink-soft);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .meta-pill b{color:var(--ink);font-family:'Vazirmatn',sans-serif;font-weight:600;}
+  .desc{font-size:13px;line-height:1.9;color:#3A2C2F;}
+
+  .empty{
+    text-align:center;padding:60px 20px;color:var(--ink-soft);
+  }
+  .empty .big{font-size:34px;margin-bottom:10px;}
+
+  footer{
+    text-align:center;padding:22px 20px 30px;
+    font-size:11.5px;color:var(--ink-soft);
+    border-top:1px solid var(--line);
+    margin-top:10px;
+  }
+  footer b{color:var(--rose);}
+
+  /* ---------- Bottom info bar (static) ---------- */
+  .ticker{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:linear-gradient(90deg, var(--rose-deep), var(--rose));
+    box-shadow:0 -4px 14px rgba(122,33,55,0.25);
+    border-top:1px solid rgba(255,255,255,0.15);
+    padding:9px 14px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    text-align:center;
+  }
+  .ticker-address{
+    color:#fff;font-size:12.5px;font-weight:600;
+    display:flex;align-items:center;gap:6px;
+    line-height:1.5;
+  }
+  .ticker-phones{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;
+  }
+  .ticker-phone{
+    display:flex;align-items:center;gap:6px;
+    color:#fff;font-size:12.5px;font-weight:600;
+  }
+  .ticker-phone .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;font-weight:700;
+    color:#FFFFFF;
+    direction:ltr;unicode-bidi:isolate;
+    letter-spacing:.5px;
+  }
+  body{ padding-bottom:64px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div class="brand-mark">
+      <svg viewBox="0 0 48 48" width="42" height="42" fill="none">
+        <path d="M20 4h8v11.5c0 1.6.5 3.1 1.5 4.4l7.8 10.4c3.6 4.8.2 11.7-5.8 11.7H16.5c-6 0-9.4-6.9-5.8-11.7l7.8-10.4c1-1.3 1.5-2.8 1.5-4.4V4z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M17 27h14" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="24" cy="34" r="3.2" fill="#F4A6BB"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">آزمایشگاه رز</div>
+      <div class="brand-sub">ROSE LAB · TEST REFERENCE</div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="جستجوی نام آزمایش... مثلا CBC، تیروئید، قند خون">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+  </div>
+  <div class="chips" id="chipRow"></div>
+</header>
+
+<main>
+  <div class="count-line" id="countLine"></div>
+  <div id="results"></div>
+</main>
+
+<footer>
+  اطلاعات این برنامه صرفاً جنبه آموزشی و مرجع دارد و جایگزین نظر پزشک نیست.<br>
+  محدوده‌های طبیعی ممکن است بسته به آزمایشگاه و روش اندازه‌گیری متفاوت باشد.<br>
+  ساخته‌شده برای <b>آزمایشگاه رز</b>
+</footer>
+
+<div class="ticker" id="tickerBar"></div>
+
+<script>
+const CATS = [
+  {key:"hema",  fa:"هماتولوژی",              en:"Hematology (CBC)",     color:"var(--lavender)"},
+  {key:"coag",  fa:"انعقاد خون",             en:"Coagulation",          color:"var(--blue)"},
+  {key:"bio",   fa:"بیوشیمی خون",            en:"Biochemistry",        color:"var(--gold)"},
+  {key:"horm",  fa:"هورمون‌ها",              en:"Hormones",            color:"var(--rose)"},
+  {key:"urine", fa:"آزمایش ادرار",           en:"Urinalysis",          color:"var(--green)"},
+  {key:"sero",  fa:"سرولوژی و ایمونولوژی",   en:"Serology / Immunology", color:"var(--red)"},
+  {key:"tumor", fa:"مارکرهای تومورال",       en:"Tumor Markers",       color:"var(--ink)"},
+  {key:"path",  fa:"پاتولوژی و سیتولوژی",    en:"Pathology / Cytology", color:"var(--pink)"},
+  {key:"vit",   fa:"ویتامین‌ها و مواد معدنی", en:"Vitamins & Minerals", color:"var(--grey)"},
+  {key:"micro", fa:"میکروب‌شناسی",           en:"Microbiology",        color:"var(--lavender)"},
+];
+
+const TESTS = [
+// ---------------- HEMATOLOGY ----------------
+{cat:"hema", fa:"شمارش کامل خون", en:"CBC (Complete Blood Count)", sample:"خون وریدی (EDTA)", range:"مجموعه‌ای از پارامترهای زیر",
+ desc:"پایه‌ای‌ترین و پرکاربردترین آزمایش خون که وضعیت کلی گلبول‌های قرمز، گلبول‌های سفید و پلاکت‌ها را بررسی می‌کند. برای غربالگری کم‌خونی، عفونت، اختلالات انعقادی و بیماری‌های خونی درخواست می‌شود."},
+{cat:"hema", fa:"گلبول سفید", en:"WBC (White Blood Cell Count)", sample:"خون وریدی (EDTA)", range:"۴۰۰۰ تا ۱۰۰۰۰ در میکرولیتر",
+ desc:"تعداد کل گلبول‌های سفید را نشان می‌دهد که بخش اصلی سیستم ایمنی بدن هستند. افزایش آن معمولاً نشانه عفونت، التهاب یا برخی بیماری‌های خونی است و کاهش آن می‌تواند نشانه ضعف سیستم ایمنی یا اثر برخی داروها باشد."},
+{cat:"hema", fa:"گلبول قرمز", en:"RBC (Red Blood Cell Count)", sample:"خون وریدی (EDTA)", range:"مرد: ۴.۷-۶.۱ / زن: ۴.۲-۵.۴ میلیون در میکرولیتر",
+ desc:"تعداد گلبول‌های قرمز مسئول حمل اکسیژن در خون را اندازه‌گیری می‌کند. کاهش آن معمولاً با کم‌خونی و افزایش آن با کم‌آبی بدن یا بیماری‌های ریوی و قلبی مرتبط است."},
+{cat:"hema", fa:"هموگلوبین", en:"Hemoglobin (Hb)", sample:"خون وریدی (EDTA)", range:"مرد: ۱۳.۵-۱۷.۵ / زن: ۱۲-۱۵.۵ گرم بر دسی‌لیتر",
+ desc:"پروتئین حامل اکسیژن در گلبول‌های قرمز است و مهم‌ترین شاخص برای تشخیص و پیگیری کم‌خونی به شمار می‌رود. سطح پایین آن نشانه فقر آهن، خونریزی یا بیماری‌های مزمن است."},
+{cat:"hema", fa:"هماتوکریت", en:"Hematocrit (Hct)", sample:"خون وریدی (EDTA)", range:"مرد: ۴۱-۵۳٪ / زن: ۳۶-۴۶٪",
+ desc:"درصد حجمی گلبول‌های قرمز نسبت به کل حجم خون را نشان می‌دهد و معمولاً هم‌راستا با هموگلوبین تفسیر می‌شود تا شدت کم‌خونی یا پرخونی مشخص گردد."},
+{cat:"hema", fa:"حجم متوسط گلبول قرمز", en:"MCV (Mean Corpuscular Volume)", sample:"خون وریدی (EDTA)", range:"۸۰ تا ۱۰۰ فمتولیتر",
+ desc:"اندازه متوسط گلبول‌های قرمز را نشان می‌دهد و به تفکیک نوع کم‌خونی کمک می‌کند؛ مقادیر پایین نشانه کم‌خونی فقر آهن و مقادیر بالا نشانه کمبود ویتامین B12 یا اسید فولیک است."},
+{cat:"hema", fa:"میانگین هموگلوبین گلبولی", en:"MCH (Mean Corpuscular Hemoglobin)", sample:"خون وریدی (EDTA)", range:"۲۷ تا ۳۳ پیکوگرم",
+ desc:"میانگین مقدار هموگلوبین موجود در هر گلبول قرمز را اندازه می‌گیرد و در کنار MCV برای طبقه‌بندی انواع کم‌خونی استفاده می‌شود."},
+{cat:"hema", fa:"غلظت متوسط هموگلوبین گلبولی", en:"MCHC", sample:"خون وریدی (EDTA)", range:"۳۲ تا ۳۶ گرم بر دسی‌لیتر",
+ desc:"غلظت هموگلوبین را نسبت به حجم گلبول قرمز محاسبه می‌کند و کاهش آن معمولاً در کم‌خونی فقر آهن دیده می‌شود."},
+{cat:"hema", fa:"شمارش پلاکت", en:"Platelet Count (PLT)", sample:"خون وریدی (EDTA)", range:"۱۵۰۰۰۰ تا ۴۵۰۰۰۰ در میکرولیتر",
+ desc:"تعداد پلاکت‌ها که مسئول انعقاد خون و جلوگیری از خونریزی هستند را نشان می‌دهد. کاهش شدید می‌تواند خطر خونریزی و افزایش بیش‌ازحد خطر لخته شدن خون را افزایش دهد."},
+{cat:"hema", fa:"شمارش افتراقی گلبول سفید", en:"Differential (Neutrophil, Lymphocyte, Monocyte, Eosinophil, Basophil)", sample:"خون وریدی (EDTA)", range:"نوتروفیل ۴۰-۷۵٪ / لنفوسیت ۲۰-۴۵٪ / مونوسیت ۲-۱۰٪ / ائوزینوفیل ۱-۶٪ / بازوفیل ۰-۲٪",
+ desc:"درصد هر یک از انواع گلبول‌های سفید را جداگانه مشخص می‌کند و کمک می‌کند نوع مشکل (عفونت باکتریایی، ویروسی، آلرژی یا انگل) دقیق‌تر تشخیص داده شود."},
+{cat:"hema", fa:"سرعت رسوب گلبول قرمز", en:"ESR (Erythrocyte Sedimentation Rate)", sample:"خون وریدی (سیترات)", range:"مرد: زیر ۱۵ / زن: زیر ۲۰ میلی‌متر در ساعت",
+ desc:"سرعت ته‌نشین‌شدن گلبول‌های قرمز در یک لوله را اندازه می‌گیرد و شاخصی غیر‌اختصاصی برای وجود التهاب یا عفونت در بدن است."},
+{cat:"hema", fa:"شمارش رتیکولوسیت", en:"Reticulocyte Count", sample:"خون وریدی (EDTA)", range:"۰.۵ تا ۲.۵٪ از کل گلبول‌های قرمز",
+ desc:"گلبول‌های قرمز نابالغ تازه‌ساخته‌شده در مغز استخوان را می‌شمارد و نشان می‌دهد مغز استخوان چقدر فعال است، به‌ویژه در پیگیری درمان کم‌خونی."},
+
+// ---------------- COAGULATION ----------------
+{cat:"coag", fa:"زمان پروترومبین", en:"PT (Prothrombin Time)", sample:"خون وریدی (سیترات سدیم)", range:"۱۱ تا ۱۳.۵ ثانیه",
+ desc:"زمان لازم برای لخته‌شدن خون از مسیر خارجی انعقاد را اندازه می‌گیرد و عمدتاً برای بررسی عملکرد کبد و پایش داروی وارفارین استفاده می‌شود."},
+{cat:"coag", fa:"نسبت نرمال‌شده بین‌المللی", en:"INR (International Normalized Ratio)", sample:"خون وریدی (سیترات سدیم)", range:"۰.۸ تا ۱.۱ (در بیماران وارفارین‌خور معمولاً ۲-۳)",
+ desc:"نسخه استانداردشده PT است که امکان مقایسه نتایج بین آزمایشگاه‌های مختلف را فراهم می‌کند و برای تنظیم دوز داروهای ضدانعقاد خوراکی حیاتی است."},
+{cat:"coag", fa:"زمان ترومبوپلاستین جزئی", en:"PTT / aPTT", sample:"خون وریدی (سیترات سدیم)", range:"۲۵ تا ۳۵ ثانیه",
+ desc:"مسیر داخلی انعقاد خون را بررسی می‌کند و برای تشخیص اختلالات انعقادی ارثی مانند هموفیلی و پایش هپارین کاربرد دارد."},
+{cat:"coag", fa:"فیبرینوژن", en:"Fibrinogen", sample:"خون وریدی (سیترات سدیم)", range:"۲۰۰ تا ۴۰۰ میلی‌گرم بر دسی‌لیتر",
+ desc:"پروتئینی است که کبد می‌سازد و ماده اولیه تشکیل لخته خون است. کاهش آن خطر خونریزی و افزایش آن ریسک لخته‌شدن غیرطبیعی خون را بالا می‌برد."},
+{cat:"coag", fa:"دی-دایمر", en:"D-Dimer", sample:"خون وریدی (سیترات سدیم)", range:"کمتر از ۰.۵ میکروگرم بر میلی‌لیتر",
+ desc:"محصول تجزیه لخته خون است و افزایش آن نشانه احتمال وجود لخته در رگ‌ها (ترومبوز وریدی عمقی یا آمبولی ریوی) است، هرچند در بارداری و التهاب هم بالا می‌رود."},
+
+// ---------------- BIOCHEMISTRY ----------------
+{cat:"bio", fa:"قند خون ناشتا", en:"FBS (Fasting Blood Sugar)", sample:"خون وریدی (ناشتا ۸-۱۲ ساعت)", range:"۷۰ تا ۹۹ میلی‌گرم بر دسی‌لیتر",
+ desc:"سطح گلوکز خون پس از ناشتایی را می‌سنجد و اصلی‌ترین آزمایش برای تشخیص و پایش دیابت و پیش‌دیابت است."},
+{cat:"bio", fa:"قند دو ساعته بعد از غذا", en:"2hpp (2-Hour Postprandial Glucose)", sample:"خون وریدی (۲ ساعت بعد از غذا)", range:"کمتر از ۱۴۰ میلی‌گرم بر دسی‌لیتر",
+ desc:"توانایی بدن در کنترل قند خون پس از مصرف غذا را نشان می‌دهد و مکمل خوبی برای تست قند ناشتا در تشخیص دیابت است."},
+{cat:"bio", fa:"هموگلوبین گلیکوزیله", en:"HbA1c", sample:"خون وریدی (EDTA)", range:"زیر ۵.۷٪ طبیعی / ۵.۷-۶.۴٪ پیش‌دیابت / بالای ۶.۵٪ دیابت",
+ desc:"میانگین قند خون طی دو تا سه ماه گذشته را نشان می‌دهد و برای تشخیص دیابت و ارزیابی کنترل درازمدت آن در بیماران دیابتی استفاده می‌شود."},
+{cat:"bio", fa:"اوره خون", en:"Urea / BUN", sample:"خون وریدی", range:"۷ تا ۲۰ میلی‌گرم بر دسی‌لیتر",
+ desc:"محصول نهایی متابولیسم پروتئین است که توسط کلیه دفع می‌شود؛ افزایش آن می‌تواند نشانه اختلال عملکرد کلیه، کم‌آبی بدن یا رژیم پرپروتئین باشد."},
+{cat:"bio", fa:"کراتینین", en:"Creatinine", sample:"خون وریدی", range:"مرد: ۰.۷-۱.۳ / زن: ۰.۶-۱.۱ میلی‌گرم بر دسی‌لیتر",
+ desc:"شاخص دقیق‌تری نسبت به اوره برای ارزیابی عملکرد کلیه است و برای محاسبه نرخ فیلتراسیون گلومرولی (GFR) به کار می‌رود."},
+{cat:"bio", fa:"اسید اوریک", en:"Uric Acid", sample:"خون وریدی", range:"مرد: ۳.۴-۷ / زن: ۲.۴-۶ میلی‌گرم بر دسی‌لیتر",
+ desc:"محصول نهایی تجزیه پورین‌هاست و افزایش آن با نقرس، سنگ کلیه و سندروم متابولیک مرتبط است."},
+{cat:"bio", fa:"کلسترول تام", en:"Total Cholesterol", sample:"خون وریدی (ترجیحاً ناشتا)", range:"کمتر از ۲۰۰ میلی‌گرم بر دسی‌لیتر",
+ desc:"مجموع چربی‌های استرول‌دار خون را نشان می‌دهد و از شاخص‌های اصلی ارزیابی خطر بیماری‌های قلبی-عروقی است."},
+{cat:"bio", fa:"کلسترول بد", en:"LDL Cholesterol", sample:"خون وریدی (ناشتا)", range:"کمتر از ۱۰۰ میلی‌گرم بر دسی‌لیتر (مطلوب)",
+ desc:"کلسترول با چگالی پایین که در دیواره رگ‌ها رسوب کرده و عامل اصلی تصلب شرایین و بیماری‌های قلبی محسوب می‌شود."},
+{cat:"bio", fa:"کلسترول خوب", en:"HDL Cholesterol", sample:"خون وریدی (ناشتا)", range:"مرد: بالای ۴۰ / زن: بالای ۵۰ میلی‌گرم بر دسی‌لیتر",
+ desc:"کلسترول با چگالی بالا که کلسترول اضافی را از رگ‌ها به کبد بازمی‌گرداند و نقش محافظتی در برابر بیماری قلبی دارد."},
+{cat:"bio", fa:"تری‌گلیسرید", en:"Triglyceride (TG)", sample:"خون وریدی (ناشتا)", range:"کمتر از ۱۵۰ میلی‌گرم بر دسی‌لیتر",
+ desc:"نوعی چربی ذخیره‌ای خون است که افزایش آن با چاقی، مصرف زیاد قند و چربی، و افزایش خطر بیماری قلبی و پانکراتیت مرتبط است."},
+{cat:"bio", fa:"آنزیم کبدی AST", en:"AST / SGOT", sample:"خون وریدی", range:"۱۰ تا ۴۰ واحد در لیتر",
+ desc:"آنزیمی که در کبد، قلب و عضلات یافت می‌شود؛ افزایش آن معمولاً نشانه آسیب کبدی یا عضلانی است."},
+{cat:"bio", fa:"آنزیم کبدی ALT", en:"ALT / SGPT", sample:"خون وریدی", range:"۷ تا ۵۶ واحد در لیتر",
+ desc:"آنزیمی اختصاصی‌تر برای کبد نسبت به AST است و افزایش آن قوی‌ترین نشانه آسیب سلول‌های کبدی محسوب می‌شود."},
+{cat:"bio", fa:"آلکالین فسفاتاز", en:"ALP (Alkaline Phosphatase)", sample:"خون وریدی", range:"۴۴ تا ۱۴۷ واحد در لیتر",
+ desc:"آنزیمی مرتبط با کبد، مجاری صفراوی و استخوان است؛ افزایش آن می‌تواند نشانه انسداد صفراوی یا بیماری‌های استخوانی باشد."},
+{cat:"bio", fa:"بیلی‌روبین تام و مستقیم", en:"Bilirubin (Total / Direct)", sample:"خون وریدی", range:"تام: ۰.۳-۱.۲ / مستقیم: ۰-۰.۳ میلی‌گرم بر دسی‌لیتر",
+ desc:"محصول تجزیه گلبول‌های قرمز است که توسط کبد پردازش می‌شود؛ افزایش آن باعث زردی شده و می‌تواند نشانه بیماری کبدی یا انسداد صفراوی باشد."},
+{cat:"bio", fa:"پروتئین تام و آلبومین", en:"Total Protein & Albumin", sample:"خون وریدی", range:"پروتئین تام: ۶.۴-۸.۳ / آلبومین: ۳.۵-۵ گرم بر دسی‌لیتر",
+ desc:"وضعیت تغذیه‌ای، عملکرد کبد و کلیه را منعکس می‌کند؛ کاهش آلبومین می‌تواند نشانه سوءتغذیه، بیماری کبدی یا دفع پروتئین از کلیه باشد."},
+{cat:"bio", fa:"سدیم و پتاسیم خون", en:"Sodium (Na) & Potassium (K)", sample:"خون وریدی", range:"سدیم: ۱۳۵-۱۴۵ / پتاسیم: ۳.۵-۵.۱ میلی‌اکی‌والان در لیتر",
+ desc:"الکترولیت‌های اصلی بدن که تعادل آب، فشار خون و عملکرد قلب و عضلات را کنترل می‌کنند و در بیماری کلیوی یا کم‌آبی به‌شدت تغییر می‌کنند."},
+{cat:"bio", fa:"کلسیم و فسفر خون", en:"Calcium & Phosphorus", sample:"خون وریدی", range:"کلسیم: ۸.۶-۱۰.۳ / فسفر: ۲.۵-۴.۵ میلی‌گرم بر دسی‌لیتر",
+ desc:"در سلامت استخوان، انقباض عضلات و انتقال پیام‌های عصبی نقش دارند و اختلال آن‌ها می‌تواند نشانه بیماری پاراتیروئید یا کلیوی باشد."},
+{cat:"bio", fa:"منیزیم خون", en:"Magnesium (Mg)", sample:"خون وریدی", range:"۱.۷ تا ۲.۲ میلی‌گرم بر دسی‌لیتر",
+ desc:"در عملکرد عضلات، اعصاب و ریتم قلب نقش دارد و کمبود آن می‌تواند باعث گرفتگی عضلات و آریتمی قلبی شود."},
+{cat:"bio", fa:"آهن خون", en:"Serum Iron", sample:"خون وریدی (ترجیحاً صبح ناشتا)", range:"۶۰ تا ۱۷۰ میکروگرم بر دسی‌لیتر",
+ desc:"مقدار آهن آزاد در خون را می‌سنجد و همراه با فریتین و TIBC برای تشخیص کم‌خونی فقر آهن یا اضافه‌بار آهن استفاده می‌شود."},
+{cat:"bio", fa:"ظرفیت تام اتصال آهن", en:"TIBC", sample:"خون وریدی", range:"۲۴۰ تا ۴۵۰ میکروگرم بر دسی‌لیتر",
+ desc:"ظرفیت خون برای حمل آهن را نشان می‌دهد؛ در فقر آهن معمولاً بالا و در بیماری‌های مزمن پایین می‌آید."},
+{cat:"bio", fa:"فریتین", en:"Ferritin", sample:"خون وریدی", range:"مرد: ۲۴-۳۳۶ / زن: ۱۱-۳۰۷ نانوگرم بر میلی‌لیتر",
+ desc:"پروتئین ذخیره‌کننده آهن در بدن است و حساس‌ترین شاخص برای تشخیص زودهنگام کمبود یا اضافه‌بار آهن محسوب می‌شود."},
+
+// ---------------- HORMONES ----------------
+{cat:"horm", fa:"هورمون محرک تیروئید", en:"TSH", sample:"خون وریدی", range:"۰.۴ تا ۴ میکرواحد بین‌المللی در میلی‌لیتر",
+ desc:"مهم‌ترین آزمایش غربالگری عملکرد تیروئید است؛ افزایش آن نشانه کم‌کاری و کاهش آن نشانه پرکاری تیروئید است."},
+{cat:"horm", fa:"تیروکسین آزاد", en:"FT4 (Free T4)", sample:"خون وریدی", range:"۰.۸ تا ۱.۸ نانوگرم بر دسی‌لیتر",
+ desc:"شکل فعال و آزاد هورمون تیروکسین را اندازه می‌گیرد و همراه با TSH برای تشخیص دقیق‌تر اختلالات تیروئید به کار می‌رود."},
+{cat:"horm", fa:"تری‌یدوتیرونین آزاد", en:"FT3 (Free T3)", sample:"خون وریدی", range:"۲.۳ تا ۴.۲ پیکوگرم بر میلی‌لیتر",
+ desc:"فعال‌ترین هورمون تیروئید است و به‌ویژه در تشخیص پرکاری تیروئید خفیف یا زودرس اهمیت دارد."},
+{cat:"horm", fa:"پرولاکتین", en:"Prolactin (PRL)", sample:"خون وریدی (صبح، بدون استرس)", range:"مرد: ۴-۱۵ / زن: ۴-۲۳ نانوگرم بر میلی‌لیتر",
+ desc:"هورمون مسئول تولید شیر پس از زایمان است؛ افزایش غیرطبیعی آن می‌تواند علت اختلال قاعدگی، ناباروری یا وجود تومور هیپوفیز باشد."},
+{cat:"horm", fa:"هورمون محرک فولیکول", en:"FSH", sample:"خون وریدی", range:"بسته به سن، جنس و فاز چرخه قاعدگی متفاوت است",
+ desc:"در بلوغ، تخمک‌گذاری و اسپرم‌سازی نقش کلیدی دارد و برای بررسی ناباروری و یائسگی درخواست می‌شود."},
+{cat:"horm", fa:"هورمون لوتئینه‌کننده", en:"LH", sample:"خون وریدی", range:"بسته به سن، جنس و فاز چرخه قاعدگی متفاوت است",
+ desc:"محرک اصلی تخمک‌گذاری در زنان و تولید تستوسترون در مردان است و در بررسی ناباروری و اختلالات هورمونی کاربرد دارد."},
+{cat:"horm", fa:"استرادیول", en:"Estradiol (E2)", sample:"خون وریدی", range:"بسته به فاز چرخه قاعدگی متفاوت است",
+ desc:"هورمون اصلی زنانه است که در چرخه قاعدگی، باروری و سلامت استخوان نقش دارد."},
+{cat:"horm", fa:"پروژسترون", en:"Progesterone", sample:"خون وریدی", range:"بسته به فاز چرخه قاعدگی یا بارداری متفاوت است",
+ desc:"در حفظ بارداری و آماده‌سازی رحم برای لانه‌گزینی نقش دارد و برای بررسی تخمک‌گذاری و ناباروری استفاده می‌شود."},
+{cat:"horm", fa:"تستوسترون", en:"Testosterone", sample:"خون وریدی (صبح)", range:"مرد: ۲۶۴-۹۱۶ / زن: ۱۵-۷۰ نانوگرم بر دسی‌لیتر",
+ desc:"هورمون اصلی جنسی مردانه است که در مردان و زنان تولید می‌شود و در بررسی ناباروری، طاسی و علائم هورمونی کاربرد دارد."},
+{cat:"horm", fa:"کورتیزول", en:"Cortisol", sample:"خون وریدی (صبح ۸ و عصر ۱۶)", range:"صبح: ۶-۲۳ میکروگرم بر دسی‌لیتر",
+ desc:"هورمون اصلی استرس بدن است که توسط غده فوق‌کلیوی ساخته می‌شود؛ اختلال آن با بیماری‌های آدیسون یا کوشینگ مرتبط است."},
+{cat:"horm", fa:"انسولین", en:"Insulin", sample:"خون وریدی (ناشتا)", range:"۲.۶ تا ۲۴.۹ میکرو‌واحد بین‌المللی در میلی‌لیتر",
+ desc:"هورمونی که قند خون را تنظیم می‌کند؛ اندازه‌گیری آن در کنار گلوکز برای بررسی مقاومت به انسولین کاربرد دارد."},
+{cat:"horm", fa:"هورمون رشد", en:"Growth Hormone (GH)", sample:"خون وریدی", range:"بسته به سن و شرایط تست متفاوت است",
+ desc:"در رشد قد کودکان و متابولیسم بزرگسالان نقش دارد؛ اختلال آن باعث کوتاهی قد یا آکرومگالی می‌شود."},
+{cat:"horm", fa:"هورمون پاراتیروئید", en:"PTH (Parathyroid Hormone)", sample:"خون وریدی", range:"۱۵ تا ۶۵ پیکوگرم بر میلی‌لیتر",
+ desc:"سطح کلسیم خون را تنظیم می‌کند و اختلال آن با پرکاری یا کم‌کاری غده پاراتیروئید و بیماری‌های استخوانی مرتبط است."},
+{cat:"horm", fa:"ویتامین د", en:"Vitamin D (25-OH)", sample:"خون وریدی", range:"۳۰ تا ۱۰۰ نانوگرم بر میلی‌لیتر",
+ desc:"برای سلامت استخوان، جذب کلسیم و عملکرد سیستم ایمنی ضروری است و کمبود آن در جمعیت عمومی بسیار شایع است."},
+{cat:"horm", fa:"بتا اچ‌سی‌جی", en:"Beta hCG (Quantitative)", sample:"خون وریدی", range:"در حالت غیر باردار زیر ۵ میلی‌واحد در میلی‌لیتر",
+ desc:"هورمون بارداری است که برای تشخیص و پیگیری بارداری زودرس و برخی تومورها اندازه‌گیری می‌شود."},
+
+// ---------------- URINALYSIS ----------------
+{cat:"urine", fa:"آزمایش کامل ادرار", en:"U/A (Urinalysis)", sample:"نمونه ادرار (ترجیحاً صبحگاهی)", range:"بررسی فیزیکی، شیمیایی و میکروسکوپی",
+ desc:"رنگ، غلظت، pH، پروتئین، گلوکز، خون و سلول‌های ادرار را بررسی می‌کند و برای غربالگری بیماری‌های کلیوی، عفونت ادراری و دیابت کاربرد گسترده دارد."},
+{cat:"urine", fa:"کشت ادرار", en:"Urine Culture", sample:"نمونه ادرار استریل (میان‌ادرار)", range:"منفی یا زیر ۱۰۰۰۰ باکتری در میلی‌لیتر",
+ desc:"وجود باکتری در ادرار و نوع آن را مشخص می‌کند و همراه با آنتی‌بیوگرام، مناسب‌ترین آنتی‌بیوتیک برای درمان عفونت ادراری را تعیین می‌کند."},
+{cat:"urine", fa:"میکروآلبومین ادرار", en:"Microalbumin", sample:"نمونه ادرار (تصادفی یا ۲۴ ساعته)", range:"کمتر از ۳۰ میلی‌گرم در روز",
+ desc:"مقادیر بسیار کم آلبومین در ادرار را شناسایی می‌کند و زودترین نشانه آسیب کلیوی ناشی از دیابت یا فشار خون بالا است."},
+{cat:"urine", fa:"پروتئین ادرار ۲۴ ساعته", en:"24h Urine Protein", sample:"جمع‌آوری کامل ادرار ۲۴ ساعت", range:"کمتر از ۱۵۰ میلی‌گرم در روز",
+ desc:"میزان دفع پروتئین از کلیه طی یک شبانه‌روز را اندازه می‌گیرد و برای ارزیابی شدت بیماری‌های کلیوی به کار می‌رود."},
+
+// ---------------- SEROLOGY / IMMUNOLOGY ----------------
+{cat:"sero", fa:"پروتئین واکنشگر C", en:"CRP (C-Reactive Protein)", sample:"خون وریدی", range:"کمتر از ۱۰ میلی‌گرم در لیتر",
+ desc:"شاخصی حساس و سریع برای وجود التهاب یا عفونت حاد در بدن است و در پیگیری روند درمان عفونت‌ها و بیماری‌های التهابی کاربرد دارد."},
+{cat:"sero", fa:"فاکتور روماتوئید", en:"RF (Rheumatoid Factor)", sample:"خون وریدی", range:"کمتر از ۱۴ واحد بین‌المللی در میلی‌لیتر",
+ desc:"آنتی‌بادی است که در بیماری آرتریت روماتوئید و برخی بیماری‌های خودایمنی دیگر افزایش می‌یابد."},
+{cat:"sero", fa:"آنتی‌استرپتولیزین او", en:"ASO Titer", sample:"خون وریدی", range:"کمتر از ۲۰۰ واحد تودد",
+ desc:"شواهد عفونت اخیر با استرپتوکوک را نشان می‌دهد و برای بررسی عوارضی مانند تب روماتیسمی و گلومرولونفریت درخواست می‌شود."},
+{cat:"sero", fa:"آنتی‌بادی ضدهسته‌ای", en:"ANA (Antinuclear Antibody)", sample:"خون وریدی", range:"منفی یا تیتر پایین",
+ desc:"آزمایش غربالگری اصلی برای بیماری‌های خودایمنی مانند لوپوس است؛ مثبت‌شدن آن نیاز به بررسی‌های تکمیلی دارد."},
+{cat:"sero", fa:"آنتی‌بادی ضد پپتید سیترولینه", en:"Anti-CCP", sample:"خون وریدی", range:"کمتر از ۲۰ واحد بین‌المللی در میلی‌لیتر",
+ desc:"آزمایشی اختصاصی‌تر از RF برای تشخیص زودهنگام آرتریت روماتوئید و پیش‌بینی شدت بیماری است."},
+{cat:"sero", fa:"آزمایش ویدال", en:"Widal Test", sample:"خون وریدی", range:"تیتر کمتر از ۱:۸۰",
+ desc:"آنتی‌بادی علیه باکتری عامل تب حصبه (سالمونلا) را بررسی می‌کند، هرچند دقت آن نسبت به روش‌های مولکولی محدودتر است."},
+{cat:"sero", fa:"آزمایش رایت", en:"Wright Test", sample:"خون وریدی", range:"تیتر کمتر از ۱:۸۰",
+ desc:"برای تشخیص بروسلوز (تب مالت)، بیماری منتقله از دام و لبنیات غیرپاستوریزه، استفاده می‌شود."},
+{cat:"sero", fa:"آنتی‌ژن سطحی هپاتیت ب", en:"HBsAg", sample:"خون وریدی", range:"منفی",
+ desc:"وجود ویروس هپاتیت B فعال در بدن را نشان می‌دهد و برای غربالگری قبل از بارداری، اهدای خون و جراحی الزامی است."},
+{cat:"sero", fa:"آنتی‌بادی هپاتیت سی", en:"HCV Antibody", sample:"خون وریدی", range:"منفی",
+ desc:"سابقه تماس یا آلودگی با ویروس هپاتیت C را بررسی می‌کند و در صورت مثبت‌شدن نیاز به تست تأییدی PCR دارد."},
+{cat:"sero", fa:"آنتی‌بادی اچ‌آی‌وی", en:"HIV Ab / Ag Combo", sample:"خون وریدی", range:"منفی",
+ desc:"آزمایش غربالگری اصلی برای شناسایی عفونت ویروس نقص ایمنی انسانی است و محرمانگی نتایج آن از اهمیت بالایی برخوردار است."},
+{cat:"sero", fa:"وی‌دی‌آر‌ال", en:"VDRL / RPR", sample:"خون وریدی", range:"منفی",
+ desc:"آزمایش غربالگری بیماری سیفلیس است؛ در صورت مثبت‌شدن با تست‌های اختصاصی‌تر تأیید می‌شود."},
+
+// ---------------- TUMOR MARKERS ----------------
+{cat:"tumor", fa:"آنتی‌ژن کارسینوامبریونیک", en:"CEA", sample:"خون وریدی", range:"کمتر از ۵ نانوگرم بر میلی‌لیتر",
+ desc:"عمدتاً برای پایش درمان و عود سرطان روده بزرگ استفاده می‌شود، هرچند در برخی سرطان‌های دیگر و حتی سیگاری‌ها نیز افزایش می‌یابد."},
+{cat:"tumor", fa:"آلفا-فتوپروتئین", en:"AFP", sample:"خون وریدی", range:"کمتر از ۱۰ نانوگرم بر میلی‌لیتر",
+ desc:"مارکر اصلی سرطان کبد و برخی تومورهای بیضه و تخمدان است و در بارداری نیز برای غربالگری جنین اندازه‌گیری می‌شود."},
+{cat:"tumor", fa:"سی‌ای ۱۹-۹", en:"CA 19-9", sample:"خون وریدی", range:"کمتر از ۳۷ واحد بین‌المللی در میلی‌لیتر",
+ desc:"مارکری مرتبط با سرطان پانکراس و مجاری صفراوی است که بیشتر برای پایش درمان کاربرد دارد تا تشخیص قطعی."},
+{cat:"tumor", fa:"سی‌ای ۱۲۵", en:"CA 125", sample:"خون وریدی", range:"کمتر از ۳۵ واحد در میلی‌لیتر",
+ desc:"عمدتاً برای پیگیری درمان و عود سرطان تخمدان استفاده می‌شود، هرچند در برخی شرایط خوش‌خیم زنانه نیز افزایش می‌یابد."},
+{cat:"tumor", fa:"آنتی‌ژن اختصاصی پروستات", en:"PSA (Prostate Specific Antigen)", sample:"خون وریدی", range:"کمتر از ۴ نانوگرم بر میلی‌لیتر",
+ desc:"برای غربالگری و پیگیری سرطان پروستات در مردان بالای ۵۰ سال استفاده می‌شود؛ بزرگی خوش‌خیم پروستات نیز می‌تواند آن را افزایش دهد."},
+
+// ---------------- PATHOLOGY ----------------
+{cat:"path", fa:"پاپ اسمیر", en:"Pap Smear", sample:"نمونه سلولی دهانه رحم", range:"طبیعی / غیرطبیعی با گزارش تفصیلی",
+ desc:"آزمایش غربالگری سرطان دهانه رحم است که سلول‌های غیرطبیعی را پیش از تبدیل به سرطان شناسایی می‌کند و به زنان بالای ۲۱ سال توصیه می‌شود."},
+{cat:"path", fa:"بیوپسی و بررسی بافت‌شناسی", en:"Histopathology (Biopsy)", sample:"نمونه بافت جامد", range:"گزارش تفصیلی توسط پاتولوژیست",
+ desc:"نمونه‌برداری از بافت مشکوک برای بررسی زیر میکروسکوپ توسط پاتولوژیست است و روش قطعی تشخیص خوش‌خیم یا بدخیم بودن ضایعات است."},
+{cat:"path", fa:"نمونه‌برداری با سوزن ظریف", en:"FNA Cytology", sample:"سلول‌های آسپیره‌شده با سوزن نازک", range:"گزارش سلول‌شناسی توسط پاتولوژیست",
+ desc:"با سوزنی ظریف از توده‌ها (مثل تیروئید یا پستان) سلول برداشته و زیر میکروسکوپ بررسی می‌شود؛ کم‌تهاجمی‌تر از بیوپسی جراحی است."},
+{cat:"path", fa:"بررسی بافت حین عمل", en:"Frozen Section", sample:"نمونه بافت تازه حین جراحی", range:"گزارش سریع اولیه در حین عمل",
+ desc:"روشی سریع برای بررسی بافت در حین جراحی است تا جراح در همان لحظه در مورد وسعت برداشتن بافت تصمیم بگیرد."},
+
+// ---------------- VITAMINS & MINERALS ----------------
+{cat:"vit", fa:"ویتامین ب۱۲", en:"Vitamin B12", sample:"خون وریدی", range:"۲۰۰ تا ۹۰۰ پیکوگرم بر میلی‌لیتر",
+ desc:"برای سلامت سیستم عصبی و ساخت گلبول قرمز ضروری است؛ کمبود آن باعث کم‌خونی مگالوبلاستیک و اختلالات عصبی می‌شود."},
+{cat:"vit", fa:"اسید فولیک", en:"Folic Acid (Vitamin B9)", sample:"خون وریدی", range:"۳ تا ۱۷ نانوگرم بر میلی‌لیتر",
+ desc:"در تولید گلبول قرمز و رشد سلولی نقش دارد و مصرف کافی آن پیش و حین بارداری برای پیشگیری از نقص لوله عصبی جنین حیاتی است."},
+{cat:"vit", fa:"روی خون", en:"Zinc", sample:"خون وریدی", range:"۶۰ تا ۱۲۰ میکروگرم بر دسی‌لیتر",
+ desc:"در عملکرد سیستم ایمنی، بهبود زخم و حس چشایی و بویایی نقش دارد و کمبود آن با ریزش مو و ضعف ایمنی مرتبط است."},
+
+// ---------------- MICROBIOLOGY ----------------
+{cat:"micro", fa:"آزمایش و کشت مدفوع", en:"Stool Exam & Culture", sample:"نمونه مدفوع", range:"عدم مشاهده انگل، تخم انگل یا باکتری بیماری‌زا",
+ desc:"وجود انگل، تخم انگل، خون مخفی یا باکتری‌های بیماری‌زا در مدفوع را بررسی می‌کند و برای تشخیص عفونت‌های گوارشی کاربرد دارد."},
+{cat:"micro", fa:"کشت خون", en:"Blood Culture", sample:"خون وریدی (شرایط استریل)", range:"منفی (عدم رشد باکتری)",
+ desc:"وجود باکتری یا قارچ در جریان خون را بررسی می‌کند و برای تشخیص عفونت خونی جدی (سپسیس) اهمیت بالایی دارد."},
+{cat:"micro", fa:"کشت گلو", en:"Throat Culture", sample:"سواب گلو", range:"فلور طبیعی یا رشد پاتوژن مشخص",
+ desc:"عامل باکتریایی گلودرد، به‌ویژه استرپتوکوک گروه A، را شناسایی می‌کند و به انتخاب آنتی‌بیوتیک مناسب کمک می‌کند."},
+];
+
+let activeCat = "all";
+let query = "";
+
+function renderChips(){
+  const row = document.getElementById("chipRow");
+  const allChip = `<div class="chip ${activeCat==='all'?'active':''}" data-cat="all"><span class="cap" style="background:var(--ink)"></span>همه</div>`;
+  const chips = CATS.map(c => `<div class="chip ${activeCat===c.key?'active':''}" data-cat="${c.key}"><span class="cap" style="background:${c.color}"></span>${c.fa}</div>`).join("");
+  row.innerHTML = allChip + chips;
+  row.querySelectorAll(".chip").forEach(el=>{
+    el.addEventListener("click", ()=>{ activeCat = el.dataset.cat; renderChips(); renderResults(); });
+  });
+}
+
+function matches(t){
+  const q = query.trim().toLowerCase();
+  const catOk = activeCat==="all" || t.cat===activeCat;
+  if(!catOk) return false;
+  if(!q) return true;
+  return t.fa.toLowerCase().includes(q) || t.en.toLowerCase().includes(q);
+}
+
+function renderResults(){
+  const results = document.getElementById("results");
+  const countLine = document.getElementById("countLine");
+  const filtered = TESTS.filter(matches);
+  countLine.textContent = filtered.length + " آزمایش یافت شد";
+
+  if(filtered.length===0){
+    results.innerHTML = `<div class="empty"><div class="big">🔎</div>موردی پیدا نشد<br>عبارت دیگری را جستجو کنید</div>`;
+    return;
+  }
+
+  // group by category, preserving CATS order
+  const byCat = {};
+  filtered.forEach(t=>{ (byCat[t.cat] = byCat[t.cat]||[]).push(t); });
+
+  let html = "";
+  CATS.forEach(c=>{
+    if(!byCat[c.key]) return;
+    html += `<div class="section-block">
+      <div class="section-head"><span class="cap" style="background:${c.color}"></span><h2>${c.fa}</h2><span class="en">${c.en}</span></div>
+      ${byCat[c.key].map(t=>cardHtml(t)).join("")}
+    </div>`;
+  });
+  results.innerHTML = html;
+
+  results.querySelectorAll(".card-head").forEach(h=>{
+    h.addEventListener("click", ()=>{
+      const card = h.parentElement;
+      const body = card.querySelector(".card-body");
+      const wasOpen = card.classList.contains("open");
+      card.classList.toggle("open");
+      body.style.maxHeight = wasOpen ? "0px" : body.scrollHeight + "px";
+    });
+  });
+}
+
+function cardHtml(t){
+  return `<div class="card">
+    <div class="card-head">
+      <div class="card-head-text">
+        <div class="fa">${t.fa}</div>
+        <div class="en">${t.en}</div>
+      </div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="card-body-inner">
+        <div class="meta-row">
+          <span class="meta-pill"><b>نمونه:</b> ${t.sample}</span>
+          <span class="meta-pill"><b>محدوده طبیعی:</b> ${t.range}</span>
+        </div>
+        <div class="desc">${t.desc}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+document.getElementById("searchInput").addEventListener("input", (e)=>{
+  query = e.target.value;
+  renderResults();
+});
+
+renderChips();
+renderResults();
+
+// ---------- Bottom info bar (static) ----------
+document.getElementById("tickerBar").innerHTML = `
+  <div class="ticker-address">📍 آزمایشگاه رز، لنگرود، کوچه سینما، ساختمان پزشکان آزادی</div>
+  <div class="ticker-phones">
+    <span class="ticker-phone">📞 <span class="num">01342528932</span></span>
+    <span class="ticker-phone">📞 <span class="num">01342527932</span></span>
+  </div>
+`;
+</script>
+</body>
+</html>
